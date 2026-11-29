@@ -1,0 +1,26 @@
+name: Yarnin audio check
+description: Fail a build that ships audio using a certified human voice without a licence. Proof of permission, checked on every push.
+author: GuthPoint Canada Inc.
+branding:
+  icon: mic
+  color: purple
+inputs:
+  path:
+    description: Folder to scan (WAV, MP3, M4A, OGG, FLAC)
+    default: .
+  fail-on:
+    description: "unlicensed (a certified voice without a licence) or any (anything not authentic and licensed)"
+    default: unlicensed
+  server:
+    description: Yarnin API address
+    default: https://api.yarnin.ca
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    - shell: bash
+      run: node "${{ github.action_path }}/check-audio.mjs" "${{ inputs.path }}" "${{ inputs.fail-on }}"
+      env:
+        VOCALPOINT_URL: ${{ inputs.server }}
